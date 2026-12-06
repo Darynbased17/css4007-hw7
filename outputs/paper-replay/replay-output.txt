@@ -1,0 +1,74 @@
+=== 1. Model-based ===
+(A, hit) -> B: count 2/3, T = 0.666667, mean R = 0.000000
+(A, hit) -> END: count 1/3, T = 0.333333, mean R = -1.000000
+(B, stick) -> END: count 2/2, T = 1.000000, mean R = 0.000000
+(C, hit) -> D: count 1/1, T = 1.000000, mean R = 0.000000
+(D, hit) -> E: count 1/1, T = 1.000000, mean R = 0.000000
+(E, stick) -> END: count 1/1, T = 1.000000, mean R = 0.000000
+(A, stick): unobserved
+(B, hit): unobserved
+(C, stick): unobserved
+(D, stick): unobserved
+(E, hit): unobserved
+V0: A=0.000000, B=0.000000, C=0.000000, D=0.000000, E=0.000000
+V1: A=-0.333333, B=0.000000, C=0.000000, D=0.000000, E=0.000000
+V2: A=-0.333333, B=0.000000, C=0.000000, D=0.000000, E=0.000000
+
+=== 2. Monte Carlo (every-visit, one pass) ===
+game 1: visit A, return +1
+game 1: visit B, return +1
+game 2: visit A, return -1
+game 3: visit C, return +0
+game 3: visit D, return +0
+game 3: visit E, return +0
+game 4: visit A, return -1
+game 4: visit B, return -1
+A: N = 3, sum = -1, V = -0.333333
+B: N = 2, sum = +0, V = 0.000000
+C: N = 1, sum = +0, V = 0.000000
+D: N = 1, sum = +0, V = 0.000000
+E: N = 1, sum = +0, V = 0.000000
+
+=== 3. TD(0), alpha 0.1, two passes ===
+pass 1 update  1 game 1: A->B old 0.000000 r +0 V(next) 0.000000 target 0.000000 new 0.000000
+pass 1 update  2 game 1: B->END old 0.000000 r +1 V(next) 0.000000 target 1.000000 new 0.100000
+pass 1 update  3 game 2: A->END old 0.000000 r -1 V(next) 0.000000 target -1.000000 new -0.100000
+pass 1 update  4 game 3: C->D old 0.000000 r +0 V(next) 0.000000 target 0.000000 new 0.000000
+pass 1 update  5 game 3: D->E old 0.000000 r +0 V(next) 0.000000 target 0.000000 new 0.000000
+pass 1 update  6 game 3: E->END old 0.000000 r +0 V(next) 0.000000 target 0.000000 new 0.000000
+pass 1 update  7 game 4: A->B old -0.100000 r +0 V(next) 0.100000 target 0.100000 new -0.080000
+pass 1 update  8 game 4: B->END old 0.100000 r -1 V(next) 0.000000 target -1.000000 new -0.010000
+after pass 1: A=-0.080000, B=-0.010000, C=0.000000, D=0.000000, E=0.000000
+pass 2 update  9 game 1: A->B old -0.080000 r +0 V(next) -0.010000 target -0.010000 new -0.073000
+pass 2 update 10 game 1: B->END old -0.010000 r +1 V(next) 0.000000 target 1.000000 new 0.091000
+pass 2 update 11 game 2: A->END old -0.073000 r -1 V(next) 0.000000 target -1.000000 new -0.165700
+pass 2 update 12 game 3: C->D old 0.000000 r +0 V(next) 0.000000 target 0.000000 new 0.000000
+pass 2 update 13 game 3: D->E old 0.000000 r +0 V(next) 0.000000 target 0.000000 new 0.000000
+pass 2 update 14 game 3: E->END old 0.000000 r +0 V(next) 0.000000 target 0.000000 new 0.000000
+pass 2 update 15 game 4: A->B old -0.165700 r +0 V(next) 0.091000 target 0.091000 new -0.140030
+pass 2 update 16 game 4: B->END old 0.091000 r -1 V(next) 0.000000 target -1.000000 new -0.018100
+after pass 2: A=-0.140030, B=-0.018100, C=0.000000, D=0.000000, E=0.000000
+
+=== 4. Q-learning, alpha 0.1, two passes, fresh table ===
+pass 1 update  1 game 1: (A,hit)->B old 0.000000 r +0 maxQ(next) 0.000000 target 0.000000 new 0.000000
+pass 1 update  2 game 1: (B,stick)->END old 0.000000 r +1 maxQ(next) 0.000000 target 1.000000 new 0.100000
+pass 1 update  3 game 2: (A,hit)->END old 0.000000 r -1 maxQ(next) 0.000000 target -1.000000 new -0.100000
+pass 1 update  4 game 3: (C,hit)->D old 0.000000 r +0 maxQ(next) 0.000000 target 0.000000 new 0.000000
+pass 1 update  5 game 3: (D,hit)->E old 0.000000 r +0 maxQ(next) 0.000000 target 0.000000 new 0.000000
+pass 1 update  6 game 3: (E,stick)->END old 0.000000 r +0 maxQ(next) 0.000000 target 0.000000 new 0.000000
+pass 1 update  7 game 4: (A,hit)->B old -0.100000 r +0 maxQ(next) 0.100000 target 0.100000 new -0.080000
+pass 1 update  8 game 4: (B,stick)->END old 0.100000 r -1 maxQ(next) 0.000000 target -1.000000 new -0.010000
+pass 2 update  9 game 1: (A,hit)->B old -0.080000 r +0 maxQ(next) 0.000000 target 0.000000 new -0.072000
+pass 2 update 10 game 1: (B,stick)->END old -0.010000 r +1 maxQ(next) 0.000000 target 1.000000 new 0.091000
+pass 2 update 11 game 2: (A,hit)->END old -0.072000 r -1 maxQ(next) 0.000000 target -1.000000 new -0.164800
+pass 2 update 12 game 3: (C,hit)->D old 0.000000 r +0 maxQ(next) 0.000000 target 0.000000 new 0.000000
+pass 2 update 13 game 3: (D,hit)->E old 0.000000 r +0 maxQ(next) 0.000000 target 0.000000 new 0.000000
+pass 2 update 14 game 3: (E,stick)->END old 0.000000 r +0 maxQ(next) 0.000000 target 0.000000 new 0.000000
+pass 2 update 15 game 4: (A,hit)->B old -0.164800 r +0 maxQ(next) 0.091000 target 0.091000 new -0.139220
+pass 2 update 16 game 4: (B,stick)->END old 0.091000 r -1 maxQ(next) 0.000000 target -1.000000 new -0.018100
+final Q:
+A: hit -0.139220, stick 0.000000, greedy stick
+B: hit 0.000000, stick -0.018100, greedy hit
+C: hit 0.000000, stick 0.000000, greedy tie
+D: hit 0.000000, stick 0.000000, greedy tie
+E: hit 0.000000, stick 0.000000, greedy tie
